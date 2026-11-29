@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="vricky 的 AI 生图生视频画廊：作品由 Kaggle 免费 GPU 生成。" />
+    <link rel="icon" href="data:," />
+    <title>生图生视频 · 画廊 — vricky</title>
+    <style>
+      :root {
+        --bg: #f4f5f2;
+        --surface: #ffffff;
+        --surface-2: #eceee9;
+        --ink: #1c2320;
+        --ink-soft: #4c5751;
+        --ink-faint: #77837c;
+        --line: #d9ddd6;
+        --accent: #0e6b4f;
+        --accent-ink: #0a513c;
+        --accent-soft: #e2efe9;
+        --shadow: 0 1px 2px rgba(28, 35, 32, .05), 0 10px 28px -18px rgba(28, 35, 32, .28);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121614;
+          --surface: #1b201d;
+          --surface-2: #232a26;
+          --ink: #e8ece9;
+          --ink-soft: #aeb8b2;
+          --ink-faint: #7e8a83;
+          --line: #2e3631;
+          --accent: #3ec79b;
+          --accent-ink: #7fdabb;
+          --accent-soft: #17352b;
+          --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 30px -18px rgba(0, 0, 0, .6);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+      .wrap {
+        width: 100%;
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 0 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      header { padding: 48px 0 30px; }
+      .back {
+        display: inline-block;
+        color: var(--ink-faint);
+        text-decoration: none;
+        font-size: 14px;
+        padding: 6px 0;
+        margin-bottom: 18px;
+      }
+      .back:hover { color: var(--accent); }
+      .domain {
+        font-size: 13px;
+        letter-spacing: .14em;
+        color: var(--accent);
+        font-weight: 600;
+        margin: 0 0 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(34px, 8vw, 52px);
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .tagline {
+        margin: 14px 0 0;
+        font-size: 16px;
+        color: var(--ink-soft);
+        max-width: 34em;
+      }
+      .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 26px 0 8px;
+      }
+      .work {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+      }
+      .work video {
+        width: 100%;
+        display: block;
+        aspect-ratio: 832 / 480;
+        object-fit: cover;
+        background: #111;
+      }
+      .work .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 9px; }
+      .work h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
+      .work p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+      .work .spec { font-size: 12.5px; color: var(--ink-faint); }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        align-self: flex-start;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-ink);
+      }
+      .badge .pulse {
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: none;
+      }
+
+      .note {
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        color: var(--ink-soft);
+        font-size: 14.5px;
+        margin: 14px 0 8px;
+      }
+      .note strong { color: var(--ink); }
+
+      footer { margin-top: auto; padding: 44px 0 34px; }
+      footer .inner {
+        border-top: 1px solid var(--line);
+        padding-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--ink-faint);
+      }
+      footer a { color: var(--ink-faint); text-decoration: none; padding: 4px 0; display: inline-block; }
+      footer a:hover { color: var(--accent); }
+
+      @media (max-width: 560px) {
+        header { padding: 36px 0 24px; }
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="back" href="../">← 返回首页</a>
+        <p class="domain mono">VRICKY.LOC.CC / GALLERY</p>
+        <h1>生图生视频 · 画廊</h1>
+        <p class="tagline">这里的作品都由 Kaggle 免费 GPU（T4 x2）上的 ComfyUI 生成，跑完自动关机不空耗额度，做好了就上架到这里。</p>
+      </header>
+
+      <hr class="rule" />
+
+      <main class="grid">
+        <article class="work">
+          <video controls preload="none" poster="cat-sakura-poster.jpg" src="cat-sakura.mp4"></video>
+          <div class="body">
+            <span class="badge"><span class="pulse" aria-hidden="true"></span>已完成</span>
+            <h3>橘猫与樱花</h3>
+            <p>樱花树下追逐飘落花瓣的橘猫，阳光明媚，电影感镜头。</p>
+            <span class="spec mono">Wan 2.2 5B · 832×480 · 2 秒 · 2026-11-29</span>
+          </div>
+        </article>
+      </main>
+
+      <div class="note">
+        <strong>新作品在路上。</strong>生成是按需跑的：在聊天里给糯米一句画面描述，就去 Kaggle 排队生成，通常几十分钟，好了自动添到这一页。
+      </div>
+
+      <footer>
+        <div class="inner">
+          <span>© 2026 vricky · vricky.loc.cc</span>
+          <a href="mailto:vrickylx@outlook.com">vrickylx@outlook.com</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
